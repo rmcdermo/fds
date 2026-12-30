@@ -1477,6 +1477,9 @@ PREDICT_NORMALS: IF (PREDICTOR) THEN
          ENDIF
          TIME_RAMP_FACTOR = EVALUATE_RAMP(TSI,SF%RAMP(TIME_VELO)%INDEX,TAU=SF%RAMP(TIME_VELO)%TAU)
          B1%U_NORMAL_S = TIME_RAMP_FACTOR*B1%U_NORMAL_0
+         ! A wall of wind ramps from the wind at its height instead of from zero
+         IF (SF%WALL_OF_WIND) B1%U_NORMAL_S = B1%U_NORMAL_S - (1._EB-TIME_RAMP_FACTOR)* &
+            DOT_PRODUCT(BC%NVEC,(/U_WIND(BC%KK),V_WIND(BC%KK),W_WIND(BC%KK)/))
 
          ! Special Cases
          NEUMANN_IF: IF (SF%SPECIFIED_NORMAL_GRADIENT) THEN

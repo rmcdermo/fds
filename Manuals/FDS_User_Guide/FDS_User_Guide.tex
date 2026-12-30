@@ -7098,7 +7098,21 @@ When using the ``wall of wind'' approach, be aware that the wind field requires 
 \begin{lstlisting}
     &WIND U0=..., V0=..., W0=... /
 \end{lstlisting}
-where \ct{U0}, \ct{V0}, and \ct{W0} are your desired initial wind field. Setting the velocity components directly will initialize the simulation with a constant flow field, but the flow field will die off and the \ct{SURF} line with the atmospheric profile will govern the wind flow.
+where \ct{U0}, \ct{V0}, and \ct{W0} are your desired initial wind field. Setting the velocity components directly will initialize the simulation with a constant flow field, but the flow field will die off and the \ct{SURF} line with the atmospheric profile will govern the wind flow. If the \ct{WIND} line also specifies \ct{SPEED} or the Obukhov length, \ct{L}, the wind is initialized from those parameters instead; \ct{U0} and \ct{V0} are not used and FDS prints a warning.
+
+The initial wind on the \ct{WIND} line and the velocity on the \ct{SURF} line are independent. The \ct{WIND} line sets the velocity of the gas throughout the domain at the start of the simulation, and the \ct{SURF} line sets the velocity at the boundary. The normal component of velocity at the boundary is $f(t) \, u_{n,\mathrm{s}}$, where $u_{n,\mathrm{s}}$ is the velocity specified on the \ct{SURF} line and $f(t)$ is the time ramp specified by \ct{TAU_V} or \ct{RAMP_V} (Sec.~\ref{info:RAMP_Time}). This velocity does not depend on the initial wind, so at the start of the simulation the flow through the boundary can differ from the wind in the domain.
+
+To make the boundary start from the initial wind, add \ct{WALL_OF_WIND=T} to the \ct{SURF} line that is assigned to the boundary. For example, the lines
+\begin{lstlisting}
+    &WIND U0=5. /
+    &SURF ID='WIND', VEL=-5., WALL_OF_WIND=T /
+    &VENT MB='XMIN', SURF_ID='WIND' /
+\end{lstlisting}
+initialize the domain with a wind of 5~m/s in the positive $x$ direction and blow air into the domain at the same speed from the start of the simulation. With \ct{WALL_OF_WIND=T}, the normal component of velocity at the boundary is
+\begin{equation}
+   u_n(t) = u_{n,0} + f(t) \, \left( u_{n,\mathrm{s}} - u_{n,0} \right)
+\end{equation}
+where $u_{n,0}$ is the component of the wind specified on the \ct{WIND} line that is normal to the boundary, at the height of the boundary cell. The boundary velocity changes smoothly from the initial wind to the velocity specified on the \ct{SURF} line. If the wind varies with height, so does $u_{n,0}$. For example, if the \ct{WIND} line specifies a Monin-Obukhov profile and the \ct{SURF} line specifies \ct{VEL} and \ct{PROFILE='ATMOSPHERIC'}, the boundary velocity starts from the Monin-Obukhov profile and changes to the power law profile. If the two are the same, as in the example, the boundary velocity does not change. \ct{WALL_OF_WIND} has no effect if there is no initial wind normal to the boundary. It is intended for exterior boundaries of the computational domain; do not set it on a \ct{SURF} line that is applied to an obstruction.
 
 \section{Temperature Stratification}
 \label{info:stratification}
@@ -13788,6 +13802,7 @@ Keyword                                               & Type            & Descri
 \ct{VEL_PART}                                         & Real            & Section~\ref{info:particle_flux}          & m/s                 &                         \\ \hline
 \ct{VEL_T(2)}                                         & Real Array      & Section~\ref{info:louvers}                & m/s                 &                         \\ \hline
 \ct{VOLUME_FLOW}                                      & Real            & Section~\ref{info:Velocity_BC}            & \unit{m^3/s}        & \rule{0pt}{2.3ex}       \\ \hline
+\ct{WALL_OF_WIND}                                     & Logical         & Section~\ref{info:wall_of_wind}           &                     & \ct{F}                  \\ \hline
 \ct{WIDTH}                                            & Real            & Section~\ref{info:PART_GEOMETRY}          & m                   &                         \\ \hline
 \ct{XYZ(3)}                                           & Real Array      & Section~\ref{info:spread}                 & m                   &                         \\ \hline
 \ct{Z0}                                               & Real            & Section~\ref{info:wall_of_wind}           & m                   & 10                      \\ \hline

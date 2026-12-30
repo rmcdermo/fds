@@ -2615,6 +2615,25 @@ Unstable & $4000 \times 2000 \times 1500$ & $40\times 40 \times 40$     & 0.0200
 
 
 
+\section{Wall of Wind}
+\label{wall_of_wind}
+\label{wall_of_wind_off}
+
+A ``wall of wind'' is an exterior boundary of the computational domain that blows air into the domain at a specified velocity. In the case \ct{wall_of_wind_fft}, a channel 2~m long with a 1~m by 1~m cross section is initialized with a uniform wind, \ct{U0}, of 1~m/s. The inlet \ct{SURF} specifies a velocity of 2~m/s, \ct{WALL_OF_WIND=T}, and a time ramp, \ct{RAMP_V}, that increases linearly from 0 to 1 over the first second and then remains at 1. The other end of the channel is \ct{OPEN} and the sides are \ct{MIRROR} boundaries. The velocity at the inlet should start at the initial wind speed, increase linearly to the specified velocity over the first second, and remain there. The cases \ct{wall_of_wind_ulmat} and \ct{wall_of_wind_uglmat} repeat the calculation with the \ct{ULMAT} and \ct{UGLMAT} pressure solvers in place of the \ct{FFT} solver.
+
+The cases \ct{wall_of_wind_off_fft}, \ct{wall_of_wind_off_ulmat}, and \ct{wall_of_wind_off_uglmat} are the same as the first three, except that the inlet \ct{SURF} does not set \ct{WALL_OF_WIND}. The inlet then behaves like any other solid boundary with a specified velocity. Its velocity should start at zero, regardless of the initial wind, increase linearly to the specified velocity over the first second, and remain there. Figure~\ref{fig:wall_of_wind} compares the inlet velocity of all six cases with the exact solutions.
+
+\begin{figure}[!ht]
+\centering
+\begin{tabular*}{\textwidth}{lr}
+\includegraphics[height=2.2in]{SCRIPT_FIGURES/wall_of_wind} &
+\includegraphics[height=2.2in]{SCRIPT_FIGURES/wall_of_wind_off}
+\end{tabular*}
+\caption[The \ct{wall_of_wind} test cases]{Inlet velocity for the \ct{wall_of_wind} cases with \ct{WALL_OF_WIND=T} (left) and without it (right).}
+\label{fig:wall_of_wind}
+\end{figure}
+
+
 \chapter{Mass and Energy Conservation}
 
 

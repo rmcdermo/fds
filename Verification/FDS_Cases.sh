@@ -32,6 +32,12 @@ $QFDS -p 8 -d Atmospheric_Effects wind_example_10.fds
 $QFDS -p 32 -d Atmospheric_Effects wind_example_32.fds
 $QFDS -d Atmospheric_Effects MO_velocity_profile_stable.fds
 $QFDS -d Atmospheric_Effects MO_velocity_profile_unstable.fds
+$QFDS -d Atmospheric_Effects wall_of_wind_fft.fds
+$QFDS -d Atmospheric_Effects wall_of_wind_ulmat.fds
+$QFDS -d Atmospheric_Effects wall_of_wind_uglmat.fds
+$QFDS -d Atmospheric_Effects wall_of_wind_off_fft.fds
+$QFDS -d Atmospheric_Effects wall_of_wind_off_ulmat.fds
+$QFDS -d Atmospheric_Effects wall_of_wind_off_uglmat.fds
 
 $QFDS -d Chemistry ign_delay_Methane_grimech30_T900K_Phi0p6.fds
 $QFDS -d Chemistry ign_delay_Methane_grimech30_T900K_Phi1p0.fds
