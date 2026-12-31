@@ -1,0 +1,58 @@
+&HEAD CHID='geom_kinetic_energy', TITLE='Face-based resolved kinetic energy and pressure recovery in cut cells' /
+
+A uniform velocity field (u,v,w) = (1,2,3) m/s is frozen around a GEOM cube whose faces lie inside grid cells.
+Away from the cube the resolved kinetic energy is K = (1+4+9)/2 = 7 m2/s2. In a cut cell on a cube face, the
+velocity component normal to that face, u_n, is zero on the wall and its contribution to K is halved:
+K = 7 - u_n**2/4, which is 6.75, 6 and 4.75 m2/s2 on the x, y and z faces. With initialized H=0, the
+perturbation pressure is -rho*K.
+
+&MESH IJK=17,17,17, XB=-2.125,2.125,-2.125,2.125,-2.125,2.125 /
+&TIME T_END=0.01, DT=0.01 /
+Sample the initialized field without advancing the gas-phase equations.
+&MISC SIMULATION_MODE='DNS', FREEZE_VELOCITY=T, SOLID_PHASE_ONLY=T,
+      NOISE=F, STRATIFICATION=F, GVEC=0,0,0, TMPA=26.85, P_INF=83144.72, HUMIDITY=0,
+      RAMP_UX='u', RAMP_VY='v', RAMP_WZ='w' /
+&SPEC ID='BACKGROUND', BACKGROUND=T, MW=30., VISCOSITY=0.00001 /
+Density is 1 kg/m3 below z=0.125 m and 0.5 kg/m3 above it.
+&INIT XB=-2.125,2.125,-2.125,2.125,0.125,2.125, TEMPERATURE=326.85 /
+&RADI RADIATION=F /
+&DUMP NFRAMES=1 /
+&VENT MB='XMIN', SURF_ID='OPEN' /
+&VENT MB='XMAX', SURF_ID='OPEN' /
+&VENT MB='YMIN', SURF_ID='OPEN' /
+&VENT MB='YMAX', SURF_ID='OPEN' /
+&VENT MB='ZMIN', SURF_ID='OPEN' /
+&VENT MB='ZMAX', SURF_ID='OPEN' /
+
+&RAMP ID='u', X=-2.125, F=1 /
+&RAMP ID='u', X= 2.125, F=1 /
+&RAMP ID='v', X=-2.125, F=2 /
+&RAMP ID='v', X= 2.125, F=2 /
+&RAMP ID='w', X=-2.125, F=3 /
+&RAMP ID='w', X= 2.125, F=3 /
+
+The cells are 0.25 m cubes. Each cube face cuts the cells centered 0.25 m from the origin, leaving 70 % gas.
+&GEOM ID='cube', XB=-0.2,0.2,-0.2,0.2,-0.2,0.2 /
+
+Each line has five regular cells and ends in the cut cell on a cube face: lo lines on the low side, hi on the high side.
+&DEVC ID='K_x_lo', XB=-1.5,-0.25,0,0,0,0, POINTS=6, X_ID='x_lo',
+      QUANTITY='RESOLVED KINETIC ENERGY', STATISTICS_START=0., STATISTICS_END=0.01 /
+&DEVC ID='K_y_lo', XB=0,0,-1.5,-0.25,0,0, POINTS=6, Y_ID='y_lo',
+      QUANTITY='RESOLVED KINETIC ENERGY', STATISTICS_START=0., STATISTICS_END=0.01 /
+&DEVC ID='K_z_lo', XB=0,0,0,0,-1.5,-0.25, POINTS=6, Z_ID='z_lo',
+      QUANTITY='RESOLVED KINETIC ENERGY', STATISTICS_START=0., STATISTICS_END=0.01 /
+&DEVC ID='K_x_hi', XB=0.25,1.5,0,0,0,0, POINTS=6, X_ID='x_hi',
+      QUANTITY='RESOLVED KINETIC ENERGY', STATISTICS_START=0., STATISTICS_END=0.01 /
+&DEVC ID='K_y_hi', XB=0,0,0.25,1.5,0,0, POINTS=6, Y_ID='y_hi',
+      QUANTITY='RESOLVED KINETIC ENERGY', STATISTICS_START=0., STATISTICS_END=0.01 /
+&DEVC ID='K_z_hi', XB=0,0,0,0,0.25,1.5, POINTS=6, Z_ID='z_hi',
+      QUANTITY='RESOLVED KINETIC ENERGY', STATISTICS_START=0., STATISTICS_END=0.01 /
+&DEVC ID='p_z_lo', XB=0,0,0,0,-1.5,-0.25, POINTS=6, Z_ID='z_p_lo',
+      QUANTITY='PRESSURE', STATISTICS_START=0., STATISTICS_END=0.01 /
+&DEVC ID='p_z_hi', XB=0,0,0,0,0.25,1.5, POINTS=6, Z_ID='z_p_hi',
+      QUANTITY='PRESSURE', STATISTICS_START=0., STATISTICS_END=0.01 /
+&DEVC ID='rho_z_lo', XB=0,0,0,0,-1.5,-0.25, POINTS=6, Z_ID='z_rho_lo',
+      QUANTITY='DENSITY', STATISTICS_START=0., STATISTICS_END=0.01 /
+&DEVC ID='rho_z_hi', XB=0,0,0,0,0.25,1.5, POINTS=6, Z_ID='z_rho_hi',
+      QUANTITY='DENSITY', STATISTICS_START=0., STATISTICS_END=0.01 /
+&TAIL /

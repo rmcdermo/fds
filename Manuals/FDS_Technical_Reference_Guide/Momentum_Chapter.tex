@@ -408,6 +408,13 @@ The last term produces an extra acceleration with the opposite sign. If $K_{\rm 
 \label{fig_kinetic_energy_pressure}
 \end{figure}
 
+In a cell cut by an unstructured geometry (Chapter~\ref{sec:unstructured_geometry}), the average of squared face velocities is weighted by face area and taken one coordinate direction at a time:
+\be
+K_{\rm f}=\frac{1}{2}\sum_{\alpha=1}^{3}\frac{\sum_m A_{m,\alpha}\,u_{m,\alpha}^2}{\sum_m A_{m,\alpha}}
+\label{kinetic_energy_cut_cell}
+\ee
+The index $m$ runs over the gas faces of the cell normal to direction $\alpha$ and over its wall faces, $A_{m,\alpha}$ is the area of face $m$ projected in direction $\alpha$, and $u_{m,\alpha}$ is the velocity component in direction $\alpha$ at that face. In a cell that is not cut, Eq.~\eqref{kinetic_energy_cut_cell} reduces to Eq.~\eqref{kinetic_energy_faces}.
+
 \subsection{The Poisson Equation for Pressure}
 \label{PoissonEq}
 
