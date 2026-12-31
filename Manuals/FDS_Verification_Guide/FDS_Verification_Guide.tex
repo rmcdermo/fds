@@ -558,35 +558,6 @@ that is, comments within the source code itself.  Plus, they must compile the co
 In this chapter we present test cases aimed at exercising the advective, pressure, and viscous terms, as well as the time integration for non-reacting flows.
 
 
-\section[Discrete kinetic energy and pressure recovery]{Discrete kinetic energy and pressure recovery}
-\label{kinetic_energy}
-
-The case \ct{Pressure\_Solver/kinetic\_energy.fds} checks the cell-centered kinetic energy used to recover perturbation pressure from the head $\cH$. On a staggered Cartesian grid, this quantity is one quarter of the sum of the six squared normal face velocities. The prescribed velocity field is
-\be
-u=ax,\qquad v=by,\qquad w=cz,\qquad a=1~\mathrm{s}^{-1},\quad b=2~\mathrm{s}^{-1},\quad c=-3~\mathrm{s}^{-1}.
-\ee
-For cubic cells of width $h=0.25$~m, the exact discrete kinetic energy at a cell center is
-\be
-K_{\rm f}(x,y,z)=\frac{a^2x^2+b^2y^2+c^2z^2}{2}+\frac{h^2}{8}(a^2+b^2+c^2).
-\ee
-The last term is $0.109375~\mathrm{m}^2/\mathrm{s}^2$. It distinguishes averaging the squared face velocities from squaring the averaged velocities, including at the origin where the latter expression is zero. The velocity ramps have interpolation points at the mesh faces so that ramp-table rounding does not enter the comparison.
-
-The cubical domain extends from $-2.125$~m to $2.125$~m in each direction and contains $17^3$ cells. The gas density is $1~\mathrm{kg}/\mathrm{m}^3$ for $z<0.125$~m and $0.5~\mathrm{kg}/\mathrm{m}^3$ for $z>0.125$~m. With the initialized head $\cH=0$, the expected perturbation pressure is $\tp=-\rho K_{\rm f}$. The gas-phase equations are frozen for a single time step. This is an algebraic verification of kinetic energy and pressure recovery, not an equilibrium flow or a test of the pressure iteration.
-
-Three device lines sample kinetic energy along the coordinate axes, and a fourth samples pressure along the $z$ axis across the density jump. Each line contains 13 cell-center samples from $-1.5$~m to $1.5$~m. Figure~\ref{fig_kinetic_energy} compares these values with the exact discrete expressions. Dataplot compares the mean of each device line with the mean of its reference values, using an absolute tolerance of $10^{-8}$ in the respective SI units.
-
-\begin{figure}[!ht]
-\centering
-\begin{tabular*}{\textwidth}{lr}
-\includegraphics[height=2.2in]{SCRIPT_FIGURES/kinetic_energy} &
-\includegraphics[height=2.2in]{SCRIPT_FIGURES/kinetic_energy_pressure}
-\end{tabular*}
-\caption[Discrete kinetic energy and pressure recovery]{Face-based kinetic energy along the three coordinate axes (left) and perturbation pressure across a density jump (right) for the \ct{kinetic\_energy} case. Lines denote the exact discrete values and symbols denote FDS results.}
-\label{fig_kinetic_energy}
-\end{figure}
-
-\newpage
-
 \section{Analytical Solution to the Navier-Stokes Equation}
 \label{ns2d}
 \label{ns2d_64_nupt1}
@@ -1211,6 +1182,87 @@ Norm & $\rho$ & $Z$ & $u$ & $H$ \\
 \label{tab:shunn_terr_norms}
 \end{table}
 
+
+
+\section[Discrete kinetic energy and pressure recovery]{Discrete kinetic energy and pressure recovery}
+\label{kinetic_energy}
+
+The case \ct{Pressure\_Solver/kinetic\_energy.fds} checks the cell-centered kinetic energy used to recover perturbation pressure from the head $\cH$. On a staggered Cartesian grid, this quantity is one quarter of the sum of the six squared normal face velocities. The prescribed velocity field is
+\be
+u=ax,\qquad v=by,\qquad w=cz,\qquad a=1~\mathrm{s}^{-1},\quad b=2~\mathrm{s}^{-1},\quad c=-3~\mathrm{s}^{-1}.
+\ee
+For cubic cells of width $h=0.25$~m, the exact discrete kinetic energy at a cell center is
+\be
+K_{\rm f}(x,y,z)=\frac{a^2x^2+b^2y^2+c^2z^2}{2}+\frac{h^2}{8}(a^2+b^2+c^2).
+\ee
+The last term is $0.109375~\mathrm{m}^2/\mathrm{s}^2$. It distinguishes averaging the squared face velocities from squaring the averaged velocities, including at the origin where the latter expression is zero. The velocity ramps have interpolation points at the mesh faces so that ramp-table rounding does not enter the comparison.
+
+The cubical domain extends from $-2.125$~m to $2.125$~m in each direction and contains $17^3$ cells. The gas density is $1~\mathrm{kg}/\mathrm{m}^3$ for $z<0.125$~m and $0.5~\mathrm{kg}/\mathrm{m}^3$ for $z>0.125$~m. With the initialized head $\cH=0$, the expected perturbation pressure is $\tp=-\rho K_{\rm f}$. The gas-phase equations are frozen for a single time step. This is an algebraic verification of kinetic energy and pressure recovery, not an equilibrium flow or a test of the pressure iteration.
+
+Three device lines sample kinetic energy along the coordinate axes, and a fourth samples pressure along the $z$ axis across the density jump. Each line contains 13 cell-center samples from $-1.5$~m to $1.5$~m. Figure~\ref{fig_kinetic_energy} compares these values with the exact discrete expressions. Dataplot compares the mean of each device line with the mean of its reference values, using an absolute tolerance of $10^{-8}$ in the respective SI units.
+
+\begin{figure}[!ht]
+\centering
+\begin{tabular*}{\textwidth}{lr}
+\includegraphics[height=2.2in]{SCRIPT_FIGURES/kinetic_energy} &
+\includegraphics[height=2.2in]{SCRIPT_FIGURES/kinetic_energy_pressure}
+\end{tabular*}
+\caption[Discrete kinetic energy and pressure recovery]{Face-based kinetic energy along the three coordinate axes (left) and perturbation pressure across a density jump (right) for the \ct{kinetic\_energy} case. Lines denote the exact discrete values and symbols denote FDS results.}
+\label{fig_kinetic_energy}
+\end{figure}
+
+\subsection{Cut Cells}
+\label{geom_kinetic_energy}
+
+The case \ct{geom_kinetic_energy} applies the same check to cells cut by an unstructured geometry. In a cut cell, the kinetic energy used to recover the perturbation pressure from the head $\cH$ is found one coordinate direction at a time, as the area-weighted average of the squared velocity component over the gas faces of the cell normal to that direction and over its wall faces. The wall faces enter with their area projected in that direction. In a cell that is not cut, the result is one quarter of the sum of the six squared normal face velocities.
+
+A uniform velocity field, $(u,v,w)=(1,2,3)$~m/s, is prescribed on the gas faces of the grid around a \ct{GEOM} cube with sides of 0.4~m centered at the origin. The velocity is zero on the surface of the cube. The grid cells are cubes of width 0.25~m. Each face of the cube cuts the cells centered 0.25~m from the origin and leaves 70~\% of their volume open. Away from the cube, the kinetic energy is $K=(u^2+v^2+w^2)/2=7~\mathrm{m}^2/\mathrm{s}^2$.
+
+Figure~\ref{fig_geom_kinetic_energy_cell} shows the cut cell on a face of the cube normal to $x$. In the $x$ direction, the cell has a gas face of area $A$ with velocity $u$ and a wall face of the same area with zero velocity, so the area-weighted average of the squared $x$ component is $u^2/2$. In the $y$ and $z$ directions, both faces of the cell are cut faces with velocities $v$ and $w$, and the averages are $v^2$ and $w^2$. The kinetic energy in this cell is
+\be
+K=\frac{1}{2}\left(\frac{u^2}{2}+v^2+w^2\right)=6.75~\mathrm{m}^2/\mathrm{s}^2
+\ee
+In the same way, the kinetic energy is $(u^2+v^2/2+w^2)/2=6~\mathrm{m}^2/\mathrm{s}^2$ in the cut cells on the faces of the cube normal to $y$ and $(u^2+v^2+w^2/2)/2=4.75~\mathrm{m}^2/\mathrm{s}^2$ in those on the faces normal to $z$.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=4cm,y=4cm,>=Stealth,font=\small]
+\fill[gray!30] (0.7,-0.5) rectangle (1.45,1.5);
+\draw[black!50,dashed] (-0.3,0) -- (1.45,0);
+\draw[black!50,dashed] (-0.3,1) -- (1.45,1);
+\draw[black!50,dashed] (0,-0.5) -- (0,1.5);
+\draw[black!50,dashed] (1,-0.5) -- (1,1.5);
+\draw[thick] (0,0) -- (0.7,0) (0,1) -- (0.7,1) (0,0) -- (0,1);
+\draw[very thick] (0.7,-0.5) -- (0.7,1.5);
+\draw[->,thick,blue!70!black] (-0.11,0.5) -- (0.11,0.5);
+\draw[->,thick,blue!70!black] (0.35,-0.11) -- (0.35,0.11);
+\draw[->,thick,blue!70!black] (0.35,0.89) -- (0.35,1.11);
+\node[left,align=right] at (-0.14,0.5) {gas face\\area $A$\\velocity $u$};
+\node[right,align=left,fill=gray!30,inner sep=2pt] at (0.74,0.5) {wall face\\area $A$\\velocity 0};
+\node[above,align=center] at (0.35,1.12) {cut face\\area $0.7A$\\velocity $v$};
+\node[below,align=center] at (0.35,-0.12) {cut face\\area $0.7A$\\velocity $v$};
+\node at (0.35,0.5) {gas};
+\node at (1.22,1.3) {\texttt{GEOM}};
+\draw[->] (-0.75,-0.5) -- (-0.57,-0.5) node[right] {$x$};
+\draw[->] (-0.75,-0.5) -- (-0.75,-0.32) node[above] {$y$};
+\end{tikzpicture}
+\caption[A cut cell of the \ct{geom_kinetic_energy} case]{The cut cell on a face of the \ct{GEOM} cube normal to $x$ in the \ct{geom_kinetic_energy} case, viewed along the $z$ axis. Dashed lines are grid lines and the shaded region is the cube. The two faces of the cell normal to $z$ are cut faces of area $0.7A$ with velocity $w$.}
+\label{fig_geom_kinetic_energy_cell}
+\end{figure}
+
+The gas density is $1~\mathrm{kg}/\mathrm{m}^3$ for $z<0.125$~m and $0.5~\mathrm{kg}/\mathrm{m}^3$ for $z>0.125$~m. With the initialized head $\cH=0$, the expected perturbation pressure is $\tp=-\rho K$. The gas-phase equations are frozen for a single time step. This is an algebraic verification of kinetic energy and pressure recovery in cut cells, not an equilibrium flow or a test of the pressure iteration.
+
+Six device lines sample kinetic energy along the coordinate axes, one on each side of the cube, and two more sample pressure along the $z$ axis. Each line has five cells that are not cut and ends in the cut cell on a face of the cube. Figure~\ref{fig_geom_kinetic_energy} compares these values with the exact values. Dataplot compares the value in the cut cell, which is the minimum kinetic energy and the maximum pressure on each line, with its exact value, using an absolute tolerance of $10^{-8}$ in the respective SI units.
+
+\begin{figure}[!ht]
+\centering
+\begin{tabular*}{\textwidth}{lr}
+\includegraphics[height=2.2in]{SCRIPT_FIGURES/geom_kinetic_energy} &
+\includegraphics[height=2.2in]{SCRIPT_FIGURES/geom_kinetic_energy_pressure}
+\end{tabular*}
+\caption[Kinetic energy and pressure recovery in cut cells]{Kinetic energy along the three coordinate axes on both sides of a \ct{GEOM} cube (left) and perturbation pressure along the $z$ axis across a density jump (right) for the \ct{geom_kinetic_energy} case. Lines denote the exact values and symbols denote FDS results.}
+\label{fig_geom_kinetic_energy}
+\end{figure}
 
 
 \section{Collapse of a Hot Layer in a Micro-gravity Environment}
@@ -8438,31 +8490,6 @@ For stress method for cross velocities (STM) and unlinked cut-cells, the frictio
 \label{Fig:PoiseConvg2}
 \end{figure}
 %
-
-\subsection{Kinetic Energy and Pressure Recovery in Cut Cells}
-\label{geom_kinetic_energy}
-
-The case \ct{geom_kinetic_energy} is the cut-cell counterpart of the \ct{kinetic_energy} case of Sec.~\ref{kinetic_energy}. In a cut cell, the kinetic energy used to recover the perturbation pressure from the head $\cH$ is found one coordinate direction at a time, as the area-weighted average of the squared velocity component over the gas faces of the cell normal to that direction and over its wall faces. The wall faces enter with their area projected in that direction. In a cell that is not cut, the result is one quarter of the sum of the six squared normal face velocities.
-
-A uniform velocity field, $(u,v,w)=(1,2,3)$~m/s, is prescribed around a \ct{GEOM} cube with sides of 0.4~m centered at the origin. The grid cells are cubes of width 0.25~m. Each face of the cube cuts the cells centered 0.25~m from the origin and leaves 70~\% of their volume open. Away from the cube, the kinetic energy is $K=(u^2+v^2+w^2)/2=7~\mathrm{m}^2/\mathrm{s}^2$. In a cut cell on a face of the cube, the velocity component normal to that face, $u_{\rm n}$, is zero at the wall, and the wall has the same projected area as the open face opposite to it. The contribution of $u_{\rm n}$ is therefore halved:
-\be
-K=\frac{u^2+v^2+w^2}{2}-\frac{u_{\rm n}^2}{4}
-\ee
-This is $6.75~\mathrm{m}^2/\mathrm{s}^2$, $6~\mathrm{m}^2/\mathrm{s}^2$, and $4.75~\mathrm{m}^2/\mathrm{s}^2$ on the faces of the cube normal to $x$, $y$, and $z$, respectively.
-
-The gas density is $1~\mathrm{kg}/\mathrm{m}^3$ for $z<0.125$~m and $0.5~\mathrm{kg}/\mathrm{m}^3$ for $z>0.125$~m. With the initialized head $\cH=0$, the expected perturbation pressure is $\tp=-\rho K$. The gas-phase equations are frozen for a single time step. This is an algebraic verification of kinetic energy and pressure recovery in cut cells, not an equilibrium flow or a test of the pressure iteration.
-
-Six device lines sample kinetic energy along the coordinate axes, one on each side of the cube, and two more sample pressure along the $z$ axis. Each line has five cells that are not cut and ends in the cut cell on a face of the cube. Figure~\ref{fig_geom_kinetic_energy} compares these values with the exact values. Dataplot compares the value in the cut cell, which is the minimum kinetic energy and the maximum pressure on each line, with its exact value, using an absolute tolerance of $10^{-8}$ in the respective SI units.
-
-\begin{figure}[!ht]
-\centering
-\begin{tabular*}{\textwidth}{lr}
-\includegraphics[height=2.2in]{SCRIPT_FIGURES/geom_kinetic_energy} &
-\includegraphics[height=2.2in]{SCRIPT_FIGURES/geom_kinetic_energy_pressure}
-\end{tabular*}
-\caption[Kinetic energy and pressure recovery in cut cells]{Kinetic energy along the three coordinate axes on both sides of a \ct{GEOM} cube (left) and perturbation pressure along the $z$ axis across a density jump (right) for the \ct{geom_kinetic_energy} case. Lines denote the exact values and symbols denote FDS results.}
-\label{fig_geom_kinetic_energy}
-\end{figure}
 
 \newpage
 
